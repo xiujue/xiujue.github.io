@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>生日快乐</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{width:100%;height:100%;overflow:hidden;font-family:"PingFang SC",sans-serif;}
+
+    .birthday-box {
+      width: 100%;
+      height: 100vh;
+      background: linear-gradient(180deg, #0f172a, #1e293b, #334155);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 背景飘落粒子 */
+    .particle-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      font-size: 24px;
+      animation: fall linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* 主卡片 */
+    .card {
+      width: 85%;
+      max-width: 560px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 80px 40px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255,180,220,0.2);
+      border: 1px solid rgba(255,255,255,0.15);
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    /* 蛋糕蜡烛 */
+    .cake {
+      font-size: 140px;
+      position: relative;
+      margin-bottom: 30px;
+    }
+    .candle {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 40px;
+      transition: all 0.3s;
+    }
+    .light {
+      filter: drop-shadow(0 0 15px #ffcc00);
+      animation: flicker 0.5s infinite alternate;
+    }
+    @keyframes flicker {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+
+    .title {
+      font-size: 60px;
+      color: #fff;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+    }
+
+    /* 打字机 */
+    .typing {
+      font-size: 32px;
+      color: #e2e8f0;
+      line-height: 2;
+      letter-spacing: 2px;
+    }
+
+    .tip {
+      margin-top: 60px;
+      font-size: 26px;
+      color: #fda4af;
+      opacity: 0.8;
+    }
+
+    /* 彩带 */
+    .ribbon-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+    .ribbon {
+      position: absolute;
+      top: -80px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 26px;
+      color: #333;
+      white-space: nowrap;
+      animation: ribbonFall 4s linear forwards;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    @keyframes ribbonFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(15deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="birthday-box">
+    <div class="particle-wrap" id="particleWrap"></div>
+
+    <div class="card" id="card">
+      <div class="cake">
+        <div class="candle light" id="candle">🕯️</div>
+        🎂
+      </div>
+      <div class="title">生日快乐</div>
+      <div class="typing" id="typingBox"></div>
+      <div class="tip">点击吹灭蜡烛，落下专属祝福彩带✨</div>
+    </div>
+
+    <div class="ribbon-wrap" id="ribbonWrap"></div>
+  </div>
+
+  <script>
+    const data = {
+      fullText: "愿所有星光为你闪耀\n愿所有美好如期而至\n生日快乐，岁岁无忧",
+      candleLight: true,
+      particleList: ["✨", "🎈", "💖", "🎀", "⭐"],
+      ribbonColors: ["#ffe8ef","#e8f4ff","#fff4e8","#f0e8ff","#e8fff4"],
+      wishTexts: [
+        "平安喜乐","万事胜意","岁岁无忧","未来可期",
+        "光芒万丈","被爱包围","自由热烈","好运常在",
+        "喜乐安康","顺遂无忧","岁岁欢喜","一生明朗"
+      ]
+    };
+
+    // 背景粒子
+    function createParticles() {
+      const wrap = document.getElementById('particleWrap');
+      for(let i=0;i<25;i++){
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = data.particleList[Math.floor(Math.random()*5)];
+        p.style.left = Math.random()*100+'%';
+        p.style.animationDelay = Math.random()*5+'s';
+        p.style.animationDuration = (Math.random()*6+4)+'s';
+        wrap.appendChild(p);
+      }
+    }
+
+    // 打字机
+    function typeWriter() {
+      const box = document.getElementById('typingBox');
+      let idx=0;
+      const timer = setInterval(()=>{
+        idx++;
+        box.innerText = data.fullText.slice(0,idx);
+        if(idx >= data.fullText.length) clearInterval(timer);
+      },120);
+    }
+
+    // 点击彩带
+    document.getElementById('card').addEventListener('click',()=>{
+      // 震动（手机有效）
+      if(navigator.vibrate) navigator.vibrate(10);
+
+      data.candleLight = false;
+      document.getElementById('candle').classList.remove('light');
+
+      const wrap = document.getElementById('ribbonWrap');
+      for(let i=0;i<18;i++){
+        const r = document.createElement('div');
+        r.className = 'ribbon';
+        r.style.left = Math.random()*96+'%';
+        r.style.animationDelay = Math.random()*1.2+'s';
+        r.style.background = data.ribbonColors[Math.floor(Math.random()*5)];
+        r.innerText = data.wishTexts[Math.floor(Math.random()*data.wishTexts.length)];
+        wrap.appendChild(r);
+      }
+    });
+
+    // 初始化
+    createParticles();
+    typeWriter();
+  </script>
+</body>
+</html>
